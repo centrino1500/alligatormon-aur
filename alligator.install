@@ -1,0 +1,9 @@
+post_install() {
+	echo ">>> Edit /etc/alligator.conf, then start the daemon:"
+	echo ">>>     systemctl enable --now alligator.service"
+	echo ">>> Metrics: http://localhost:1111/metrics"
+}
+
+post_upgrade() {
+	post_install
+}

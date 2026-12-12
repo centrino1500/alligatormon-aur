@@ -1,0 +1,42 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -947,10 +947,14 @@
+ 	target_link_options(${TESTS} PRIVATE "LINKER:-stack_size,0x4000000")
+ ENDIF()
+ add_test(Test1 "build/alligator_tests" ".")
++# Build-time staging dir for the puppeteer script and the Go parseJks c-shared
++# module; the install rules copy them out of it into /var/lib/alligator.
++# Unprivileged package builds (makepkg and friends) point it at a build dir.
++set(ALLIGATOR_VARLIB "/var/lib/alligator" CACHE PATH "Staging dir for puppeteer-alligator.js and parseJks.so")
+ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+-	add_custom_command(TARGET ${COMMON} POST_BUILD COMMAND mkdir -p /var/lib/alligator/)
+-	add_custom_command(TARGET ${COMMON} POST_BUILD COMMAND cp ../puppeteer/puppeteer-alligator.js /var/lib/alligator/puppeteer-alligator.js)
+-	add_custom_command(TARGET ${COMMON} POST_BUILD WORKING_DIRECTORY ../lang/parseJks COMMAND go build -o /var/lib/alligator/parseJks.so -buildmode=c-shared cmd/parseJks/main.go)
++	add_custom_command(TARGET ${COMMON} POST_BUILD COMMAND mkdir -p "${ALLIGATOR_VARLIB}")
++	add_custom_command(TARGET ${COMMON} POST_BUILD COMMAND cp ../puppeteer/puppeteer-alligator.js "${ALLIGATOR_VARLIB}/puppeteer-alligator.js")
++	add_custom_command(TARGET ${COMMON} POST_BUILD WORKING_DIRECTORY ../lang/parseJks COMMAND go build -o "${ALLIGATOR_VARLIB}/parseJks.so" -buildmode=c-shared cmd/parseJks/main.go)
+ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+ 	set(ALLIGATOR_VARLIB "${CMAKE_BINARY_DIR}/var/lib/alligator")
+ 	add_custom_command(TARGET ${COMMON} POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory "${ALLIGATOR_VARLIB}")
+@@ -1065,8 +1069,8 @@
+ 	install(FILES grok-patterns/patterns.conf DESTINATION /usr/local/etc/grok-patterns)
+ 	install(FILES "${CMAKE_SOURCE_DIR}/puppeteer/puppeteer-alligator.js"
+ 		DESTINATION /var/lib/alligator)
+-	if(EXISTS "/var/lib/alligator/parseJks.so")
+-		install(FILES "/var/lib/alligator/parseJks.so" DESTINATION /var/lib/alligator)
++	if(EXISTS "${ALLIGATOR_VARLIB}/parseJks.so")
++		install(FILES "${ALLIGATOR_VARLIB}/parseJks.so" DESTINATION /var/lib/alligator)
+ 	endif()
+ 	install(DIRECTORY DESTINATION /var/lib/alligator/)
+ 	set(CPACK_GENERATOR "FREEBSD")
+@@ -1082,8 +1086,8 @@
+ IF(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
+ 	install(FILES alligator.service DESTINATION /usr/lib/systemd/system)
+ 	install(FILES grok-patterns/patterns.conf DESTINATION /etc/grok-patterns)
+-	install(FILES /var/lib/alligator/parseJks.so DESTINATION /var/lib/alligator)
+-	install(FILES /var/lib/alligator/puppeteer-alligator.js DESTINATION /var/lib/alligator)
++	install(FILES "${ALLIGATOR_VARLIB}/parseJks.so" DESTINATION /var/lib/alligator)
++	install(FILES "${ALLIGATOR_VARLIB}/puppeteer-alligator.js" DESTINATION /var/lib/alligator)
+ 	install(FILES build/alligator
+ 		PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
+ 		DESTINATION /usr/bin)

@@ -1,0 +1,14 @@
+# Command-line options for /usr/bin/alligator (see: alligator --help).
+#
+#   OPTS="/etc/alligator.d"             # load a config directory instead
+#
+# Leave empty to load the default basename /etc/alligator.
+OPTS=""
+
+# Any other assignment here becomes an environment variable of the daemon, and
+# ALLIGATOR__ variables override the config file. Raise verbosity without
+# editing /etc/alligator.conf this way: the `log_level info;` line there wins
+# over the -l flag, because arguments are parsed before the config.
+#
+#   ALLIGATOR__LOG_LEVEL=6              # 0 off, 1 fatal, 2 error, 3 warn,
+#                                       # 4 info, 5 debug, 6 trace
